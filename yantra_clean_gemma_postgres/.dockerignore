@@ -1,0 +1,17 @@
+.git
+.gitignore
+
+node_modules
+venv
+__pycache__
+*.pyc
+*.pyo
+
+dist
+build
+uploads
+
+*.zip
+
+Dockerfile*
+docker-compose.yml

@@ -1,0 +1,24 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+bcrypt
+PyJWT
+python-multipart
+pydantic
+
+# ML / OCR / Gemma inference
+torch
+transformers
+accelerate
+safetensors
+sentencepiece
+protobuf
+Pillow
+
+# Document handling
+PyMuPDF
+python-docx
+openpyxl
+xlrd
+python-pptx

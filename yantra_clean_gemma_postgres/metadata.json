@@ -1,0 +1,5 @@
+{
+  "name": "Drawing Vetting System",
+  "description": "A system for vendors to upload documents and vetting agencies to review them using AI OCR.",
+  "requestFramePermissions": []
+}
