@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: yantra-frontend
+  namespace: yantra
+
+spec:
+
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: yantra-frontend
+
+  template:
+
+    metadata:
+      labels:
+        app: yantra-frontend
+
+    spec:
+
+      containers:
+
+      - name: frontend
+
+        image: gcr.io/YOUR_PROJECT_ID/yantra-frontend:latest
+
+        imagePullPolicy: Always
+
+        ports:
+        - containerPort: 80
+
+        resources:
+
+          requests:
+            cpu: "500m"
+            memory: "512Mi"
+
+          limits:
+            cpu: "1"
+            memory: "1Gi"

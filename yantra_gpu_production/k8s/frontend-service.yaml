@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: yantra-frontend
+  namespace: yantra
+
+spec:
+
+  selector:
+    app: yantra-frontend
+
+  ports:
+  - port: 80
+    targetPort: 80
+
+  type: ClusterIP

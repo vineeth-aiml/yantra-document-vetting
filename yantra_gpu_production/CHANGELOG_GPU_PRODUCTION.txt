@@ -1,0 +1,11 @@
+GPU production changes:
+1. Removed hardcoded frontend backend IP; production uses /api through Ingress.
+2. Added Hugging Face download-once model cache using persistent /app/models volume.
+3. Added GPU startup script and REQUIRE_CUDA validation.
+4. Converted requirements.txt from UTF-16 to UTF-8 for Docker builds.
+5. Added Kubernetes BEL/containerd YAML with node selectors: CPU for frontend/db, GPU for OCR.
+6. Replaced production PostgreSQL Deployment pattern with StatefulSet + retained PV.
+7. Added DB backup CronJob, manual backup, restore and migration job.
+8. Secrets moved out of deployment YAML into Kubernetes Secret.
+9. Added health/readiness endpoints.
+10. Disabled demo data seeding by default in production.

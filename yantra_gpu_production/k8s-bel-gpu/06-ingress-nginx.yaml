@@ -1,0 +1,51 @@
+# Requires NGINX Ingress Controller in the cluster.
+# Replace yantra.company.local with your BEL/CDAC internal DNS name or IP-host mapping.
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: yantra-frontend-ingress
+  namespace: yantra
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: yantra.company.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: yantra-frontend
+            port:
+              number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: yantra-backend-ingress
+  namespace: yantra
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: yantra.company.local
+    http:
+      paths:
+      - path: /api(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: yantra-ocr
+            port:
+              number: 8000
+      - path: /uploads(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: yantra-ocr
+            port:
+              number: 8000

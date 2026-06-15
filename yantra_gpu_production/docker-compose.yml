@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: yantra-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-yantra_db}
+      POSTGRES_USER: ${POSTGRES_USER:-yantra_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yantra_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-yantra_user} -d ${POSTGRES_DB:-yantra_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ocr:
+    image: yantra-ocr
+    build:
+      context: .
+      dockerfile: Dockerfile.ocr
+    container_name: yantra-ocr
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-yantra_user}:${POSTGRES_PASSWORD:-yantra_password}@postgres:5432/${POSTGRES_DB:-yantra_db}
+      JWT_SECRET: ${JWT_SECRET:-change-this-dev-secret-please-use-32-plus-chars}
+      OCR_MODE: ${OCR_MODE:-mock}
+      GEMMA_MODEL_PATH: ${GEMMA_MODEL_PATH:-/app/models/gemma-model}
+      OCR_MAX_PDF_PAGES: ${OCR_MAX_PDF_PAGES:-10}
+    volumes:
+      - ./uploads:/app/uploads
+      - ./models:/app/models:ro
+    ports:
+      - "${OCR_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    image: yantra-frontend
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: yantra-frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - ocr
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

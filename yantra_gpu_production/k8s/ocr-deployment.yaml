@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: yantra-ocr
+  namespace: yantra
+
+spec:
+
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: yantra-ocr
+
+  template:
+
+    metadata:
+      labels:
+        app: yantra-ocr
+
+    spec:
+
+      containers:
+
+      - name: ocr
+
+        image: gcr.io/YOUR_PROJECT_ID/yantra-ocr-gpu:latest
+
+        imagePullPolicy: Always
+
+        ports:
+        - containerPort: 8000
+
+        env:
+
+        - name: DATABASE_URL
+          value: postgresql+psycopg2://yantra_user:yantra_password@postgres:5432/yantra_db
+
+        - name: JWT_SECRET
+          value: change-this-secret
+
+        - name: OCR_MODE
+          value: gemma
+
+        - name: GEMMA_MODEL_PATH
+          value: /app/models/gemma-model
+
+        - name: OCR_MAX_PDF_PAGES
+          value: "10"
+
+        volumeMounts:
+
+        - name: model-volume
+          mountPath: /app/models
+
+        - name: upload-volume
+          mountPath: /app/uploads
+
+        resources:
+
+          requests:
+            cpu: "4"
+            memory: "16Gi"
+
+          limits:
+            cpu: "8"
+            memory: "32Gi"
+            nvidia.com/gpu: 1
+
+      volumes:
+
+      - name: model-volume
+        persistentVolumeClaim:
+          claimName: gemma-model-pvc
+
+      - name: upload-volume
+        persistentVolumeClaim:
+          claimName: uploads-pvc

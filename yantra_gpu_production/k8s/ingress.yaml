@@ -1,0 +1,38 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+
+metadata:
+  name: yantra-ingress
+  namespace: yantra
+
+spec:
+
+  ingressClassName: nginx
+
+  rules:
+
+  - host: yantra.company.com
+
+    http:
+
+      paths:
+
+      - path: /
+        pathType: Prefix
+
+        backend:
+          service:
+            name: yantra-frontend
+
+            port:
+              number: 80
+
+      - path: /api
+        pathType: Prefix
+
+        backend:
+          service:
+            name: yantra-ocr
+
+            port:
+              number: 8000

@@ -1,0 +1,38 @@
+# Runs the app safe SQLAlchemy create_all + compatibility migrations once.
+# Use before/after backend upgrade when schema changed.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: yantra-db-migration
+  namespace: yantra
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        yantra.nodepool: cpu
+      containers:
+      - name: migration
+        image: yantra-ocr-gpu:v1
+        imagePullPolicy: Never
+        command: ["python3", "-c", "import OCR_GPU; print('Database migration completed')"]
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: yantra-secrets
+              key: database-url
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: yantra-secrets
+              key: jwt-secret
+        - name: OCR_MODE
+          value: mock
+        - name: REQUIRE_CUDA
+          value: "false"
+        - name: MODEL_AUTO_DOWNLOAD
+          value: "false"
+        - name: SEED_DEMO_DATA
+          value: "false"

@@ -1,0 +1,23 @@
+# Basic network segmentation. Apply only if your CNI supports NetworkPolicy.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: yantra-restrict-db
+  namespace: yantra
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: yantra-ocr
+    - podSelector:
+        matchLabels:
+          job-name: yantra-db-migration
+    ports:
+    - protocol: TCP
+      port: 5432

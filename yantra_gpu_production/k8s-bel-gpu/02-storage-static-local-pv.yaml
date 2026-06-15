@@ -1,0 +1,137 @@
+# Static local PVs for BEL-style VMs.
+# Before applying, create these folders on the correct nodes:
+#   CPU DB node:  sudo mkdir -p /opt/yantra/postgres /opt/yantra/db-backups && sudo chmod -R 777 /opt/yantra
+#   GPU node:     sudo mkdir -p /opt/yantra/models /opt/yantra/uploads && sudo chmod -R 777 /opt/yantra
+# For stronger production storage, replace hostPath/local PV with NFS/Ceph/Longhorn/enterprise storage.
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: yantra-postgres-pv
+spec:
+  capacity:
+    storage: 50Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: yantra-local-retain
+  local:
+    path: /opt/yantra/postgres
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: yantra.nodepool
+          operator: In
+          values: ["cpu"]
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: yantra-model-pv
+spec:
+  capacity:
+    storage: 120Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: yantra-local-retain
+  local:
+    path: /opt/yantra/models
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: yantra.nodepool
+          operator: In
+          values: ["gpu"]
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: yantra-uploads-pv
+spec:
+  capacity:
+    storage: 200Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: yantra-local-retain
+  local:
+    path: /opt/yantra/uploads
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: yantra.nodepool
+          operator: In
+          values: ["gpu"]
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: yantra-db-backups-pv
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: yantra-local-retain
+  local:
+    path: /opt/yantra/db-backups
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: yantra.nodepool
+          operator: In
+          values: ["cpu"]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data-pvc
+  namespace: yantra
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: yantra-local-retain
+  resources:
+    requests:
+      storage: 50Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gemma-model-pvc
+  namespace: yantra
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: yantra-local-retain
+  resources:
+    requests:
+      storage: 120Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uploads-pvc
+  namespace: yantra
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: yantra-local-retain
+  resources:
+    requests:
+      storage: 200Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-backups-pvc
+  namespace: yantra
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: yantra-local-retain
+  resources:
+    requests:
+      storage: 100Gi

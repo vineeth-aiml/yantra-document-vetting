@@ -1,0 +1,54 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-backup
+  namespace: yantra
+spec:
+  schedule: "0 2 * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          nodeSelector:
+            yantra.nodepool: cpu
+          containers:
+          - name: pg-dump
+            image: postgres:16-alpine
+            imagePullPolicy: Never
+            env:
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: yantra-secrets
+                  key: postgres-db
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: yantra-secrets
+                  key: postgres-user
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: yantra-secrets
+                  key: postgres-password
+            command:
+            - sh
+            - -c
+            - |
+              set -e
+              TS=$(date +%Y%m%d_%H%M%S)
+              pg_dump -h postgres -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f "/backups/yantra_${TS}.dump"
+              pg_dump -h postgres -U "$POSTGRES_USER" -d "$POSTGRES_DB" --schema-only -f "/backups/yantra_schema_${TS}.sql"
+              find /backups -type f -name 'yantra_*.dump' -mtime +14 -delete
+              find /backups -type f -name 'yantra_schema_*.sql' -mtime +30 -delete
+              ls -lh /backups | tail
+            volumeMounts:
+            - name: backups
+              mountPath: /backups
+          volumes:
+          - name: backups
+            persistentVolumeClaim:
+              claimName: postgres-backups-pvc
